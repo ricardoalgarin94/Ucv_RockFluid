@@ -1,0 +1,91 @@
+UCV RockFluid - Deconvolución de Coreflood (kr y Pc)          Versión 2
+=======================================================================
+
+1. CÓMO OBTENER EL PROGRAMA (.exe) PARA WINDOWS
+-----------------------------------------------
+El .exe que se genera YA INCLUYE Python y todas las librerías.
+Las personas que lo reciban NO necesitan instalar nada: doble clic y funciona
+(Windows 10/11 de 64 bits).
+
+Solo quien CREA el .exe necesita Python, y el script lo instala solo si falta.
+
+  OPCIÓN A - En tu PC con Windows (la más simple)
+    1. Descomprime esta carpeta.
+    2. Doble clic en  build_windows.bat
+       - Si el PC no tiene Python, lo descarga e instala automáticamente
+         (Python 3.12, solo para tu usuario, sin pedir permisos de administrador).
+       - Requiere conexión a Internet (descarga ~300 MB de librerías).
+    3. Tras 5-10 minutos aparece  UCV_RockFluid.exe  en esta misma carpeta.
+    4. Ese único archivo es el que envías a los demás (correo, Drive, USB).
+
+  OPCIÓN B - Sin instalar nada (en la nube, gratis)
+    1. Crea un repositorio en github.com y sube TODO el contenido de esta carpeta
+       (incluida la carpeta oculta .github).
+    2. Pestaña "Actions" > "Construir ejecutables" > "Run workflow".
+    3. A los 5-10 min, descarga desde "Artifacts" los ejecutables de
+       Windows, macOS y Linux. (Un ejecutable solo corre en el sistema donde se creó.)
+
+Al compartirlo:
+  - La primera apertura tarda 10-30 s (se descomprime en memoria); es normal.
+  - Windows SmartScreen / antivirus pueden avisar porque el .exe no está firmado
+    digitalmente: "Más información" > "Ejecutar de todas formas".
+  - Si un antivirus corporativo lo bloquea, entrega la carpeta del proyecto y
+    que TI lo construya, o pide excepción al archivo.
+
+2. USO DEL PROGRAMA
+-------------------
+  - Panel izquierdo: datos del núcleo y fluidos (se pueden guardar/cargar en .json).
+  - "Cargar CSV de laboratorio": columnas  Tiempo_min, Np_cc, dP_psi
+    (acepta coma o punto y coma). "Guardar plantilla CSV" crea un ejemplo.
+  - "Ejecutar deconvolución" (se puede cancelar). Muestra parámetros, R² y avisos.
+  - "Exportar .INC (CMG)" y "Guardar gráficos (PNG)".
+  - El programa avisa si los datos de laboratorio son incoherentes con el núcleo
+    (p. ej. Np mayor que el petróleo in situ, o ΔP muy distinto del de Darcy).
+
+3. MEJORAS DE LA VERSIÓN 2 RESPECTO AL NOTEBOOK ORIGINAL
+--------------------------------------------------------
+  Correcciones del motor (motor_rockfluid.py):
+  a) PASO DE TIEMPO (el cambio más importante). El original usaba
+     dt = 0.25*phi*dx/u, que no garantiza estabilidad ni convergencia: con los
+     datos de ejemplo subestimaba el Np simulado hasta ~40 % y el optimizador
+     no se movía de los valores iniciales. Ahora el paso de tiempo incluye
+     max(dfw/dSw) (CFL advectivo) y un límite difusivo capilar. Se verificó que
+     el resultado cambia < 0.3 % al refinar la malla de 35 a 140 celdas.
+  b) PRESIÓN CAPILAR EN EL .INC. La fórmula original daba Pc que AUMENTABA con Sw
+     (convención invertida), de modo que la columna Pcow exportada a CMG era
+     físicamente incorrecta. Ahora Pc = Po - Pw disminuye con Sw (máxima en Swi,
+     cero en 1-Sor). El término capilar del flujo se corrigió de signo en
+     consecuencia y se usa promedio aritmético de movilidad entre celdas
+     (el original sumaba en lugar de promediar).
+  c) EFECTO CAPILAR DE SALIDA. El comentario original lo mencionaba pero no estaba
+     implementado. Ahora se aplica Pc = 0 fuera del tapón en la cara de salida.
+  d) OPTIMIZADOR. Paso de diferencias finitas relativo (1e-2) en vez del
+     valor por defecto (1e-8, que genera gradientes ruidosos), escalado de
+     variables, límite de 80 evaluaciones, cancelación y reporte de R².
+     Avisa si algún parámetro queda en el borde de su rango.
+  e) Velocidad: flujos vectorizados; una simulación toma ~0.2 s y un ajuste
+     completo ~5-10 s.
+  f) DATOS DE EJEMPLO nuevos y coherentes con el núcleo de ejemplo. Los
+     originales eran incompatibles con Darcy (ΔP ~10 veces menor al esperado) y con
+     el petróleo in situ (Np mayor al máximo posible). Los nuevos se generaron
+     con Sor=0.25, nw=3.0, no=2.0, lambda=1.2 + ruido; el programa los recupera
+     (Sor 0.2495, no 1.999, lambda 1.25, nw 2.83; R² > 0.997).
+
+  Limitaciones conocidas (no modificadas):
+  - El ΔP simulado considera solo la caída viscosa (Darcy); no incluye la
+    contribución capilar a la presión medida.
+  - nw suele estar menos restringido por los datos que Sor y no.
+  - Pc en Swi sale alta (p. ej. ~39 lpc con Pce=3.5, lambda=1.2) por la regularización
+    de 0.05 de la fórmula Brooks-Corey; revise que sea razonable para su roca.
+  - Modelo bifásico 1D incompresible, sin gravedad; Pc y kr tipo Corey/Brooks-Corey.
+  - Con datos reales, valide siempre contra una curva kr medida o contra
+    estado estacionario antes de usar el .INC en simulación.
+
+4. CONTENIDO DE LA CARPETA
+--------------------------
+  app_ucv.py          Interfaz gráfica.
+  motor_rockfluid.py  Motor de cálculo.
+  build_windows.bat   Crea UCV_RockFluid.exe (instala Python si hace falta).
+  build_mac_linux.sh  Crea el ejecutable en macOS o Linux.
+  requirements.txt    Librerías necesarias.
+  .github/workflows/  Construcción automática en la nube (Opción B).
