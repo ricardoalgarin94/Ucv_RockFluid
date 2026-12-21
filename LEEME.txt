@@ -1,34 +1,47 @@
 UCV RockFluid - Deconvolución de Coreflood (kr y Pc)          Versión 2
 =======================================================================
 
-1. CÓMO OBTENER EL PROGRAMA (.exe) PARA WINDOWS
------------------------------------------------
-El .exe que se genera YA INCLUYE Python y todas las librerías.
-Las personas que lo reciban NO necesitan instalar nada: doble clic y funciona
-(Windows 10/11 de 64 bits).
+1. CÓMO OBTENER EL PROGRAMA PARA WINDOWS
+----------------------------------------
+Se generan dos archivos; ambos YA INCLUYEN Python y todas las librerías.
+Quien los reciba NO necesita instalar nada (Windows 10/11 de 64 bits):
 
-Solo quien CREA el .exe necesita Python, y el script lo instala solo si falta.
+  - installer\UCV_RockFluid_Setup.exe  -> RECOMENDADO para enviar. Asistente de
+    instalación en español, acceso directo en el Escritorio y menú Inicio, y
+    desinstalador. No pide permisos de administrador.
+  - UCV_RockFluid.exe                  -> versión portátil (doble clic y funciona).
 
-  OPCIÓN A - En tu PC con Windows (la más simple)
+Solo quien CREA los archivos necesita preparar el PC una vez.
+
+  OPCIÓN A - En tu PC con Windows
     1. Descomprime esta carpeta.
-    2. Doble clic en  build_windows.bat
-       - Si el PC no tiene Python, lo descarga e instala automáticamente
-         (Python 3.12, solo para tu usuario, sin pedir permisos de administrador).
-       - Requiere conexión a Internet (descarga ~300 MB de librerías).
-    3. Tras 5-10 minutos aparece  UCV_RockFluid.exe  en esta misma carpeta.
-    4. Ese único archivo es el que envías a los demás (correo, Drive, USB).
+    2. (Para el instalador) Instala Inno Setup 6: https://jrsoftware.org/isdl.php
+       Si no lo instalas, el script igualmente crea el .exe portátil.
+    3. Doble clic en  build_windows.bat
+       - Usa Python 3.12 (lo instala solo si falta, sin permisos de administrador).
+       - Crea un entorno limpio (.venv_build) con las versiones fijadas en
+         requirements.txt, para que el resultado sea siempre el mismo.
+       - Requiere Internet (descarga ~300 MB de librerías) y tarda 5-10 minutos.
+    4. Al terminar se abre la carpeta con los archivos generados.
 
   OPCIÓN B - Sin instalar nada (en la nube, gratis)
     1. Crea un repositorio en github.com y sube TODO el contenido de esta carpeta
        (incluida la carpeta oculta .github).
     2. Pestaña "Actions" > "Construir ejecutables" > "Run workflow".
-    3. A los 5-10 min, descarga desde "Artifacts" los ejecutables de
-       Windows, macOS y Linux. (Un ejecutable solo corre en el sistema donde se creó.)
+    3. A los 5-10 min, descarga desde "Artifacts" el instalador y el .exe de
+       Windows (también macOS y Linux). Un ejecutable solo corre en el sistema
+       donde se creó. El flujo de Windows además comprueba que el .exe arranca.
+
+  IMPORTANTE (versiones): requirements.txt fija las versiones probadas. No uses
+  Python 3.13/3.14 ni actualices SciPy/PyInstaller sin volver a probar el .exe.
+  (Un .exe anterior falló con "No module named
+  'scipy._external.array_api_compat.numpy.fft'" por usar Python 3.14 + SciPy 1.18
+  con un PyInstaller antiguo; build_windows.bat ya incluye el arreglo.)
 
 Al compartirlo:
   - La primera apertura tarda 10-30 s (se descomprime en memoria); es normal.
-  - Windows SmartScreen / antivirus pueden avisar porque el .exe no está firmado
-    digitalmente: "Más información" > "Ejecutar de todas formas".
+  - Windows SmartScreen / antivirus pueden avisar porque el .exe y el instalador
+    no están firmados digitalmente: "Más información" > "Ejecutar de todas formas".
   - Si un antivirus corporativo lo bloquea, entrega la carpeta del proyecto y
     que TI lo construya, o pide excepción al archivo.
 
@@ -85,7 +98,8 @@ Al compartirlo:
 --------------------------
   app_ucv.py          Interfaz gráfica.
   motor_rockfluid.py  Motor de cálculo.
-  build_windows.bat   Crea UCV_RockFluid.exe (instala Python si hace falta).
+  build_windows.bat   Crea UCV_RockFluid.exe y, si hay Inno Setup, el instalador.
+  UCV_RockFluid.iss   Script de Inno Setup (asistente, acceso directo, desinstalador).
   build_mac_linux.sh  Crea el ejecutable en macOS o Linux.
   requirements.txt    Librerías necesarias.
   .github/workflows/  Construcción automática en la nube (Opción B).

@@ -1,6 +1,9 @@
-numpy
-scipy
-pandas
-matplotlib
-pyinstaller
-pillow
+# Versiones fijadas y probadas con Python 3.12.
+# No las cambies sin volver a probar el .exe: SciPy/PyInstaller rompen compatibilidad entre versiones.
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+matplotlib==3.11.2
+pillow==13.0.0
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.11
