@@ -1,0 +1,27 @@
+name: Construir ejecutables
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependencias Linux (tkinter)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y python3-tk
+      - run: python -m pip install -r requirements.txt
+      - run: python -m PyInstaller --noconfirm --clean --onefile --windowed --hidden-import PIL._tkinter_finder --name UCV_RockFluid app_ucv.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UCV_RockFluid-${{ runner.os }}
+          path: dist/*
